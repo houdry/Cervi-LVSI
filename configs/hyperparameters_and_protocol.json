@@ -1,0 +1,84 @@
+{
+  "split": {
+    "unit": "slice",
+    "stratify": "LVSI label",
+    "fold": 1,
+    "folds": 5,
+    "seed": 42
+  },
+  "environment": {
+    "python": "3.10.20",
+    "torch": "2.0.1+cu118",
+    "torchvision": "0.15.2+cu118"
+  },
+  "teacher": {
+    "weight": "teacher_hua_seg_mitb2_best.pth",
+    "model": "HUA-Seg MiT-B2",
+    "classes": 2,
+    "input": 512,
+    "batch": 8,
+    "workers": 4,
+    "epochs": 100,
+    "adamw_weight_decay": 0.01,
+    "configured_lr": 0.0001,
+    "configured_min_lr": 1e-06,
+    "scaled_lr": 5e-05,
+    "scaled_min_lr": 5e-07,
+    "seed": 19,
+    "amp": true,
+    "cuda_data_parallel_devices": 2,
+    "freeze_epochs": 0,
+    "loss": [
+      "cross_entropy",
+      "dice",
+      "uncertainty"
+    ]
+  },
+  "student_common": {
+    "model": "SegFormer MiT-B2",
+    "input": 384,
+    "input_mode": "image",
+    "modalities": [
+      "CE",
+      "DWI",
+      "T2"
+    ],
+    "batch": 16,
+    "workers": 4,
+    "seed": 42,
+    "adamw_weight_decay": 0.0001,
+    "scheduler": "cosine annealing",
+    "amp": true,
+    "dropout": 0.3,
+    "freeze_backbone_epochs": 3,
+    "label_smoothing": 0.05,
+    "aux_loss_weight": 0.3,
+    "grad_clip_norm": 1.0,
+    "teacher_frozen": true,
+    "validation_patient_pool": "mean",
+    "initialization": "pretrained_segformer_b2_voc.pth"
+  },
+  "primary": {
+    "run": "lvsi_background_slice_lr5e5_v1",
+    "epochs": 30,
+    "lr": 5e-05,
+    "weights": {
+      "student_bg_lr5e5_best_ep22.pth": 22,
+      "student_bg_lr5e5_last_ep30.pth": 30
+    }
+  },
+  "companion": {
+    "run": "lvsi_original_source_slice_v1",
+    "epochs": 100,
+    "lr": 0.0002,
+    "weights": {
+      "student_orig_fg_best_ep54.pth": 54,
+      "student_orig_fg_last_ep100.pth": 100,
+      "student_orig_fg_ckpt_ep10.pth": 10
+    }
+  },
+  "external": {
+    "pool": "top32_all",
+    "input": "JPG"
+  }
+}

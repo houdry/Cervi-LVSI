@@ -1,0 +1,35 @@
+# Cervi-LVSI Fold01
+
+Research code and model checkpoints for an MRI-based cervical cancer lymphovascular space invasion (LVSI) classifier. The model processes one two-dimensional MRI slice at a time. A frozen HUA-Seg teacher generates a tumor probability map for soft ROI pooling alongside features from a separate MiT-B2 encoder.
+
+## Run inference
+
+1. Download the student checkpoint `student_bg_lr5e5_best_ep22.pth` from the [Fold01 release](https://github.com/houdry/Cervi-LVSI/releases/tag/fold01-20261215). Place it in `models/`. The [model manifest](models/MODEL_WEIGHTS_MANIFEST.json) records its SHA-256.
+2. Set up the inference environment with Python 3.10 or later.
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements-inference.txt
+   ```
+
+3. Prepare 512 × 512 grayscale JPEG slices for one patient. The experiment used T2WI, DWI, and contrast-enhanced T1WI slices with per-slice min–max normalization. Use a separate invocation for each patient.
+
+   ```bash
+   python score_slices.py inputs/patient_a/*.jpg
+   ```
+
+The scorer bilinearly resizes the slices to 384 × 384, replicates grayscale to three channels, and applies ImageNet normalization. It returns probabilities in input order and an imaging score equal to the mean of the highest 32 slice probabilities, or all scores when fewer than 32 slices are available. The default device is CPU. Use `--device cuda` when available or `--checkpoint` to select a different released student. Student checkpoints include the frozen teacher tensors, so they can run independently.
+
+To verify a downloaded default checkpoint, run `shasum -a 256 models/student_bg_lr5e5_best_ep22.pth` and compare it with the corresponding entry in [the release checksum list](models/SHA256SUMS.txt).
+
+## Code and checkpoints
+
+- `code/HUA-Seg/` contains the segmentation teacher training code.
+- `code/Cervi-LVSI/` holds the original classification source. `code/source_overlay/` is the Fold01 runtime used by the scorer.
+- `code/scripts/` and `configs/` contain the archived run scripts and training settings. Reproducing the original cohort experiment requires institutionally authorized inputs supplied separately.
+- The release provides five student checkpoints, one standalone segmentation teacher, and a VOC initialization checkpoint. Student checkpoints retain the original tensors and the configuration needed by the archived evaluator. Local training paths and reported training metrics were removed from the student checkpoint metadata. The standalone weight files match their archive versions.
+
+[Training configuration](configs/hyperparameters_and_protocol.md) · [Model manifest](models/MODEL_WEIGHTS_MANIFEST.json) · [Classifier code license](code/Cervi-LVSI/LICENSE) · [Teacher code license](code/HUA-Seg/LICENSE)
+
+Fold01 used a slice-level development split. These research checkpoints correspond to the archived Fold01 experiment. Patient images, masks, patient labels, predictions, and research result files are managed separately.

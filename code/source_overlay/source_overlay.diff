@@ -1,0 +1,118 @@
+--- original/train_segformer_segcls_lvsi.py
++++ overlay/train_segformer_segcls_lvsi.py
+@@ -318,7 +318,11 @@
+     parser.add_argument("--save-dir", type=str, default="cls_checkpoints")
+     parser.add_argument("--save-name", type=str, default="auto")
+     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cuda", "cpu"])
++    parser.add_argument("--train-split", type=str, required=True)
++    parser.add_argument("--val-split", type=str, required=True)
+     args = parser.parse_args()
++    if not args.segformer_ckpt or not args.teacher_ckpt or args.classifier_init_ckpt:
++        parser.error("this run requires VOC student initialization and a fold-matched teacher")
+ 
+     set_seed(args.seed)
+     os.makedirs(args.save_dir, exist_ok=True)
+@@ -339,7 +343,18 @@
+         sequence=args.sequence,
+     )
+ 
+-    train_samples, val_samples = stratified_split(samples, args.val_ratio, args.seed)
++    samples_by_id = {sample.image_id: sample for sample in samples}
++    with open(args.train_split) as handle:
++        train_ids = handle.read().splitlines()
++    with open(args.val_split) as handle:
++        val_ids = handle.read().splitlines()
++    train_set, val_set = set(train_ids), set(val_ids)
++    if (len(samples_by_id) != len(samples) or len(train_set) != len(train_ids)
++            or len(val_set) != len(val_ids) or train_set & val_set
++            or train_set | val_set != set(samples_by_id)):
++        raise ValueError("frozen slice split differs from source loader output")
++    train_samples = [samples_by_id[image_id] for image_id in train_ids]
++    val_samples = [samples_by_id[image_id] for image_id in val_ids]
+ 
+     print(f"Sequence: {args.sequence}")
+     print(f"Input mode: {args.input_mode}")
+@@ -389,6 +404,14 @@
+ 
+     if args.segformer_ckpt:
+         ckpt_info = load_partial_state_dict(model, args.segformer_ckpt, map_location="cpu")
++        backbone_names = {name for name, _ in model.named_parameters() if name.startswith("backbone.")}
++        loaded_names = set(ckpt_info["loaded_keys"])
++        if not backbone_names <= loaded_names or ckpt_info["skipped_shape"]:
++            raise ValueError("student VOC checkpoint does not cover the full backbone")
++        print(f"STUDENT_INIT_AUDIT backbone={len(backbone_names & loaded_names)}/{len(backbone_names)} "
++              f"student_parameters={sum(key in loaded_names for key, _ in model.named_parameters() if not key.startswith('teacher.'))}/"
++              f"{sum(1 for key, _ in model.named_parameters() if not key.startswith('teacher.'))} "
++              f"skipped_no_target={ckpt_info['skipped_no_target']} skipped_shape_keys={ckpt_info['skipped_shape_keys']}")
+         print(
+             f"Loaded student init checkpoint {args.segformer_ckpt}: "
+             f"loaded={ckpt_info['loaded']} skipped_shape={ckpt_info['skipped_shape']} "
+@@ -396,6 +419,11 @@
+         )
+     if args.teacher_ckpt:
+         teacher_info = load_fixed_segmentation_teacher_checkpoint(model, args.teacher_ckpt, map_location="cpu")
++        if (teacher_info["missing_after_load"] or teacher_info["unexpected_after_load"]
++                or teacher_info["skipped_shape"] or teacher_info["skipped_no_target"]
++                or any(param.requires_grad for param in model.teacher.parameters()) or model.teacher.training):
++            raise ValueError(f"incomplete or unfrozen fold teacher: {teacher_info}")
++        print(f"TEACHER_INIT_AUDIT matched={teacher_info['loaded']}/{len(model.teacher.state_dict())} frozen=1 eval=1")
+         print(
+             f"Loaded fixed teacher checkpoint {args.teacher_ckpt}: "
+             f"loaded={teacher_info['loaded']} skipped_shape={teacher_info['skipped_shape']} "
+@@ -485,6 +513,7 @@
+             "input_mode": args.input_mode,
+             "teacher_ckpt": args.teacher_ckpt,
+             "classifier_init_ckpt": args.classifier_init_ckpt,
++            "train_slice_metrics": train_metrics,
+             "val_slice_metrics": val_slice_metrics,
+             "val_patient_metrics": val_patient_metrics,
+             "args": vars(args),
+@@ -504,7 +533,6 @@
+         if current_val_score > best_val_score:
+             best_val_score = current_val_score
+             torch.save(checkpoint, best_path)
+-            torch.save(checkpoint, best_val_path)
+             write_metrics_summary(
+                 best_txt_path,
+                 title="best checkpoint metrics (selected by val_slice)",
+@@ -525,8 +553,10 @@
+                     ("val_patient", val_patient_metrics),
+                 ],
+             )
+-            print(f"Saved best-by-val_slice checkpoint to {best_val_path}")
+-
++            print(f"Saved best-by-val_slice checkpoint to {best_path}")
++
++        if epoch in {10, 20, 30, 50, 80}:
++            torch.save(checkpoint, os.path.join(args.save_dir, f"ckpt_ep{epoch}.pth"))
+         torch.save(checkpoint, last_path)
+         write_metrics_summary(
+             last_txt_path,
+--- original/nets/segformer_segcls.py
++++ overlay/nets/segformer_segcls.py
+@@ -59,18 +59,25 @@
+     model_state = model.state_dict()
+     loadable = {}
+     skipped_shape = 0
++    skipped_no_target = []
++    skipped_shape_keys = []
+     for key, value in state_dict.items():
+         clean_key = key[7:] if key.startswith("module.") else key
+         if clean_key not in model_state:
++            skipped_no_target.append(clean_key)
+             continue
+         if tuple(model_state[clean_key].shape) != tuple(value.shape):
+             skipped_shape += 1
++            skipped_shape_keys.append(clean_key)
+             continue
+         loadable[clean_key] = value
+ 
+     missing, unexpected = model.load_state_dict(loadable, strict=False)
+     return {
+         "loaded": len(loadable),
++        "loaded_keys": sorted(loadable),
++        "skipped_no_target": sorted(skipped_no_target),
++        "skipped_shape_keys": sorted(skipped_shape_keys),
+         "skipped_shape": skipped_shape,
+         "missing_after_load": len(missing),
+         "unexpected_after_load": len(unexpected),

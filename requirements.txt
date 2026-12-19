@@ -1,0 +1,15 @@
+--extra-index-url https://download.pytorch.org/whl/cu118
+# bjtc lvsi_a100, Python 3.10.20, Linux x86_64
+torch==2.0.1+cu118
+torchvision==0.15.2+cu118
+numpy==1.26.4
+Pillow==12.2.0
+scipy==1.15.3
+scikit-learn==1.7.2
+opencv-python==5.0.0.93
+matplotlib==3.10.9
+tensorboard==2.22.0
+tqdm==4.70.0
+xlrd==2.0.2
+einops==0.8.2
+tifffile==2025.5.10
