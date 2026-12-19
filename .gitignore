@@ -21,3 +21,4 @@ inputs/
 *.xls
 /data/
 /results/
+*.pth.part*

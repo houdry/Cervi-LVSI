@@ -6,7 +6,44 @@
     "bytes": 217839931,
     "sha256": "1ecc96737bafb1ed4793b78b1c2098e68812a3d38e915b394aba0c69d979c731",
     "archive_sha256": "1ecc96737bafb1ed4793b78b1c2098e68812a3d38e915b394aba0c69d979c731",
-    "training_path_metadata_removed": false
+    "training_path_metadata_removed": false,
+    "asset_parts": [
+      {
+        "filename": "teacher_hua_seg_mitb2_best.pth.part01",
+        "bytes": 33554432,
+        "sha256": "08975020df91b6c2f7781f6fac2325003378a115effd84e2bc2963c952605372"
+      },
+      {
+        "filename": "teacher_hua_seg_mitb2_best.pth.part02",
+        "bytes": 33554432,
+        "sha256": "452b6656cc63d3a1b3adf3a1aa20215ca22195d40d0eee77412cd7986e0ebebe"
+      },
+      {
+        "filename": "teacher_hua_seg_mitb2_best.pth.part03",
+        "bytes": 33554432,
+        "sha256": "4257c89438242f38d8c7d49fb68c4673d54f180b344784154f29b84718ff5d1b"
+      },
+      {
+        "filename": "teacher_hua_seg_mitb2_best.pth.part04",
+        "bytes": 33554432,
+        "sha256": "8a0f50c61e0cbd51bcb4487965b2c028a71fc0d9dc2b2730e8dcce99ae021035"
+      },
+      {
+        "filename": "teacher_hua_seg_mitb2_best.pth.part05",
+        "bytes": 33554432,
+        "sha256": "0bcbc5d6f3eb565a691d09e8438265a9962b6c1c3f25f2d07edc0f162919b26d"
+      },
+      {
+        "filename": "teacher_hua_seg_mitb2_best.pth.part06",
+        "bytes": 33554432,
+        "sha256": "8b573570bfe3c20602121791e3fa6d44de19bafc81dd2bfc154ab01767f94bec"
+      },
+      {
+        "filename": "teacher_hua_seg_mitb2_best.pth.part07",
+        "bytes": 16513339,
+        "sha256": "2175e7528746ebeba07dab5c9fd8e1d85a5fa1de1ee4b098ffc87e804e4178ff"
+      }
+    ]
   },
   {
     "filename": "student_bg_lr5e5_best_ep22.pth",
@@ -16,7 +53,29 @@
     "sha256": "ab9a22464747ac62c92168299b88776b6c422d40217033e6dbc1b9995b476db4",
     "archive_sha256": "a261086706b8c16637d5ff2305f7c126b8c0173084d0a5b862e6bdc5e14ffae7",
     "training_path_metadata_removed": true,
-    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth",
+    "asset_parts": [
+      {
+        "filename": "student_bg_lr5e5_best_ep22.pth.part01",
+        "bytes": 33554432,
+        "sha256": "9db35be6c4974630fd09e7455b0734873b782cb4942c9c353ef1fdff4378428a"
+      },
+      {
+        "filename": "student_bg_lr5e5_best_ep22.pth.part02",
+        "bytes": 33554432,
+        "sha256": "89a067829000563367b535e6a2f532885447eb3684ae740c947901e10a14a0c1"
+      },
+      {
+        "filename": "student_bg_lr5e5_best_ep22.pth.part03",
+        "bytes": 33554432,
+        "sha256": "fc02cbc4afa04c4e5eafb7ef62e1ead94ed82e6f842a9764244df17496ab8c6f"
+      },
+      {
+        "filename": "student_bg_lr5e5_best_ep22.pth.part04",
+        "bytes": 21524703,
+        "sha256": "1c002e7a2e3c7e4452a0c9e6ef9522260643f6ccf42524e1a194220d06b36ce3"
+      }
+    ]
   },
   {
     "filename": "student_bg_lr5e5_last_ep30.pth",
@@ -26,7 +85,29 @@
     "sha256": "eb54a04477bb41082b314b66ecef37df454fbb4e55bbda6cb1e07b7117d916ce",
     "archive_sha256": "fa188fcf1ba0b1de66aea7b8a56e8f1fc15ac6597d3194f9fc0c48975f2cc736",
     "training_path_metadata_removed": true,
-    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth",
+    "asset_parts": [
+      {
+        "filename": "student_bg_lr5e5_last_ep30.pth.part01",
+        "bytes": 33554432,
+        "sha256": "55960d960e135d4ec7f6f4923511acb9e18174e0611596b16c5f31a475492c1e"
+      },
+      {
+        "filename": "student_bg_lr5e5_last_ep30.pth.part02",
+        "bytes": 33554432,
+        "sha256": "62eda64f38612d554db396f0710b88e20d07e9c7d1ae302b15072304bcfd366c"
+      },
+      {
+        "filename": "student_bg_lr5e5_last_ep30.pth.part03",
+        "bytes": 33554432,
+        "sha256": "bafd0437b8f9619155e4d2cd8d9b2ec12d21892b92b13d74ce1aceca8e0bb7af"
+      },
+      {
+        "filename": "student_bg_lr5e5_last_ep30.pth.part04",
+        "bytes": 21524703,
+        "sha256": "e0681c85c053c85b70078d787bcdad878bb79ca669d32f18699a843217d89ed1"
+      }
+    ]
   },
   {
     "filename": "student_orig_fg_best_ep54.pth",
@@ -36,7 +117,29 @@
     "sha256": "29c7dfa5f922e25a1a7b9bd8e47d30a7849427eda9c979c7ff97a134a648922a",
     "archive_sha256": "be7cb0a9a0067d0b79a3d11ae0004ef5b33f18f44f512ed6ab5ae2a941e52049",
     "training_path_metadata_removed": true,
-    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth",
+    "asset_parts": [
+      {
+        "filename": "student_orig_fg_best_ep54.pth.part01",
+        "bytes": 33554432,
+        "sha256": "37ad1818a21433368d2861ed539b3489de108b31201ac5facd1b9edb8f43b8c3"
+      },
+      {
+        "filename": "student_orig_fg_best_ep54.pth.part02",
+        "bytes": 33554432,
+        "sha256": "e87144f0978a393f39ef65dc4353d923a9617013e8511c454846d97f38bab8ae"
+      },
+      {
+        "filename": "student_orig_fg_best_ep54.pth.part03",
+        "bytes": 33554432,
+        "sha256": "4edfa8c1102c9e4ed69d7d9e9e8a505087043d71f901dda3aa5bc6f52fc6d46c"
+      },
+      {
+        "filename": "student_orig_fg_best_ep54.pth.part04",
+        "bytes": 21524299,
+        "sha256": "56b0f220ef0c6e7e9aa688aad6bd6081923c20e8f69f5638a3578d44faeb94be"
+      }
+    ]
   },
   {
     "filename": "student_orig_fg_last_ep100.pth",
@@ -46,7 +149,29 @@
     "sha256": "fb0619f536569f3d845c53e9a1fa9aff57c8244816960949e873bf4d90a79dc0",
     "archive_sha256": "c93c163d3491a2a672814c8dd1c77b3ad190de951c43bd255dfda7248a9610f5",
     "training_path_metadata_removed": true,
-    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth",
+    "asset_parts": [
+      {
+        "filename": "student_orig_fg_last_ep100.pth.part01",
+        "bytes": 33554432,
+        "sha256": "1fa2aef8852434f1f51622bef5de480a398b97f096f2a2bc363a6b1f2fb9070c"
+      },
+      {
+        "filename": "student_orig_fg_last_ep100.pth.part02",
+        "bytes": 33554432,
+        "sha256": "703b2118d5bad3f9ba24524fc9a8a68e9adf8725430fc7f3b5efc221cb497987"
+      },
+      {
+        "filename": "student_orig_fg_last_ep100.pth.part03",
+        "bytes": 33554432,
+        "sha256": "01a872a81b2a390aa5bc62af558b47302ac1b665d1fb41a3e0eface3d57ed43c"
+      },
+      {
+        "filename": "student_orig_fg_last_ep100.pth.part04",
+        "bytes": 21524703,
+        "sha256": "0fea075ae1bc1f370e71bfd1906d26730d5605dc72f1ca841b1b1cf2f7f95be3"
+      }
+    ]
   },
   {
     "filename": "student_orig_fg_ckpt_ep10.pth",
@@ -56,7 +181,29 @@
     "sha256": "792b7775d0a9883419ceb3fa9330a61c45075bce41c874f868dc32d241ae6131",
     "archive_sha256": "aba096b94afe5417faf4670e06424f2954517f4d0a8ba3da2f6e0fe632c0f7cd",
     "training_path_metadata_removed": true,
-    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth",
+    "asset_parts": [
+      {
+        "filename": "student_orig_fg_ckpt_ep10.pth.part01",
+        "bytes": 33554432,
+        "sha256": "ba938061f038abc557046adcc2ca74ef46d5ac625a245df6229090428a6e4c36"
+      },
+      {
+        "filename": "student_orig_fg_ckpt_ep10.pth.part02",
+        "bytes": 33554432,
+        "sha256": "3d422c6541101e28220420b804f5dd3b7e1b5f19ce3b0987784ceb657e9d3006"
+      },
+      {
+        "filename": "student_orig_fg_ckpt_ep10.pth.part03",
+        "bytes": 33554432,
+        "sha256": "7bfed1e82c5c71dc8a9133279aaeae2fda553e42b824c36b97a7600de08e509e"
+      },
+      {
+        "filename": "student_orig_fg_ckpt_ep10.pth.part04",
+        "bytes": 21524299,
+        "sha256": "4b815804b58002314d10506c3ef4e59fc10ae5ac7c1f2b6276f7cf83d13ffbc9"
+      }
+    ]
   },
   {
     "filename": "pretrained_segformer_b2_voc.pth",
