@@ -19,6 +19,16 @@ def _extract_state_dict(ckpt):
     return ckpt
 
 
+def assemble_student_state(checkpoint, teacher_path):
+    state = checkpoint['state_dict']
+    if checkpoint.get('teacher_layout') != 'shared':
+        return state
+    if any(key.startswith('teacher.') for key in state):
+        raise ValueError('A shared-teacher checkpoint must contain classifier parameters only')
+    teacher = _extract_state_dict(torch.load(teacher_path, map_location='cpu', weights_only=True))
+    return {**state, **{f'teacher.{key}': value for key, value in teacher.items()}}
+
+
 def infer_uncertainty_constraint(state_dict: Dict[str, torch.Tensor]) -> bool:
     for key in state_dict.keys():
         if key.startswith("var_heads.") or ".refine_" in key:

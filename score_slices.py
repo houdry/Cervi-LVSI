@@ -12,11 +12,13 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'code' / 'source_overlay'))
 from nets.segformer_segcls import (  # noqa: E402
     SegFormerSegGuidedClassifier,
+    assemble_student_state,
     infer_num_classes,
     infer_uncertainty_constraint,
 )
 
 DEFAULT_STUDENT = ROOT / 'models' / 'student_bg_lr5e5_best_ep22.pth'
+TEACHER_NAME = 'teacher_hua_seg_mitb2_best.pth'
 
 
 def read_slice(path):
@@ -31,9 +33,11 @@ def read_slice(path):
     return (tensor - mean) / std
 
 
-def load_student(path, device):
+def load_student(path, device, teacher_path=None):
     checkpoint = torch.load(path, map_location='cpu', weights_only=True)
-    state = checkpoint['state_dict']
+    if teacher_path is None:
+        teacher_path = path.with_name(TEACHER_NAME)
+    state = assemble_student_state(checkpoint, teacher_path)
     teacher = {key.removeprefix('teacher.'): value for key,value in state.items() if key.startswith('teacher.')}
     model = SegFormerSegGuidedClassifier(
         phi='b2',
@@ -61,6 +65,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('slices', nargs='+', type=Path, help='Preprocessed JPEGs from one patient')
     parser.add_argument('--checkpoint', type=Path, default=DEFAULT_STUDENT)
+    parser.add_argument('--teacher', type=Path, help='Override the shared teacher beside the student file')
     parser.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
     parser.add_argument('--batch-size', type=int, default=1)
     args = parser.parse_args()
@@ -75,8 +80,8 @@ def main():
     if len({path.resolve() for path in args.slices}) != len(args.slices):
         parser.error('Provide each slice once')
 
-    model, epoch = load_student(args.checkpoint, args.device)
     try:
+        model, epoch = load_student(args.checkpoint, args.device, args.teacher)
         scores = score_slices(model, args.slices, args.device, args.batch_size)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

@@ -58,7 +58,7 @@ def main():
     assert set(sealed) == {name for _, name, _ in CHECKPOINTS}
     assert all(sha(ckpt_dir / name) == digest for name, digest in sealed.items())
     sys.path.insert(0, str(cls / 'source_overlay'))
-    from nets.segformer_segcls import SegFormerSegGuidedClassifier, inspect_segmentation_checkpoint
+    from nets.segformer_segcls import SegFormerSegGuidedClassifier, assemble_student_state, inspect_segmentation_checkpoint
     from train_segformer_cls_lvsi import aggregate_patient_probs, binary_auc_score
 
     data = root / 'data/LVSI_Native_2DMinMax512_Full_20261213'
@@ -93,7 +93,7 @@ def main():
         ckpt = torch.load(str(ckpt_dir / name), map_location='cpu')
         actual_epoch = int(ckpt['epoch'])
         assert (epoch is None or epoch == actual_epoch) and ckpt['args']['sequence'] == 'all'
-        net.load_state_dict(ckpt['state_dict'], strict=True)
+        net.load_state_dict(assemble_student_state(ckpt, teacher_file), strict=True)
         del ckpt
         net.eval()
         scores = np.empty(len(rows), dtype=np.float64)

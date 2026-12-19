@@ -12,46 +12,51 @@
     "filename": "student_bg_lr5e5_best_ep22.pth",
     "role": "Background-inclusive student, internal selection, epoch 22",
     "epoch": 22,
-    "bytes": 340050979,
-    "sha256": "3344322114ac4a1a6935f5129c2a8a8355a91373ab1166a660285fb9053a7812",
+    "bytes": 122187999,
+    "sha256": "ab9a22464747ac62c92168299b88776b6c422d40217033e6dbc1b9995b476db4",
     "archive_sha256": "a261086706b8c16637d5ff2305f7c126b8c0173084d0a5b862e6bdc5e14ffae7",
-    "training_path_metadata_removed": true
+    "training_path_metadata_removed": true,
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
   },
   {
     "filename": "student_bg_lr5e5_last_ep30.pth",
     "role": "Background-inclusive student, final epoch 30",
     "epoch": 30,
-    "bytes": 340050979,
-    "sha256": "874b13dcf8c7d358e14a44fe8a59b09c510e23fc77b1582cda788371c176dc04",
+    "bytes": 122187999,
+    "sha256": "eb54a04477bb41082b314b66ecef37df454fbb4e55bbda6cb1e07b7117d916ce",
     "archive_sha256": "fa188fcf1ba0b1de66aea7b8a56e8f1fc15ac6597d3194f9fc0c48975f2cc736",
-    "training_path_metadata_removed": true
+    "training_path_metadata_removed": true,
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
   },
   {
     "filename": "student_orig_fg_best_ep54.pth",
     "role": "Foreground-only student, internal selection, epoch 54",
     "epoch": 54,
-    "bytes": 340050187,
-    "sha256": "6de7ab950911921392aa62c431927d23e539a48d24d16dd6b46859b295e167a8",
+    "bytes": 122187595,
+    "sha256": "29c7dfa5f922e25a1a7b9bd8e47d30a7849427eda9c979c7ff97a134a648922a",
     "archive_sha256": "be7cb0a9a0067d0b79a3d11ae0004ef5b33f18f44f512ed6ab5ae2a941e52049",
-    "training_path_metadata_removed": true
+    "training_path_metadata_removed": true,
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
   },
   {
     "filename": "student_orig_fg_last_ep100.pth",
     "role": "Foreground-only student, final epoch 100",
     "epoch": 100,
-    "bytes": 340050979,
-    "sha256": "40b9daf99120e17a23cc75e2cc9260a4b9507550022cce407965c25650ff29aa",
+    "bytes": 122187999,
+    "sha256": "fb0619f536569f3d845c53e9a1fa9aff57c8244816960949e873bf4d90a79dc0",
     "archive_sha256": "c93c163d3491a2a672814c8dd1c77b3ad190de951c43bd255dfda7248a9610f5",
-    "training_path_metadata_removed": true
+    "training_path_metadata_removed": true,
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
   },
   {
     "filename": "student_orig_fg_ckpt_ep10.pth",
     "role": "Foreground-only student, reference epoch 10",
     "epoch": 10,
-    "bytes": 340050187,
-    "sha256": "c3720f72469d4312f6d3e5e63edd3c07c4622a501a7f27c68c22e95398f8f7d7",
+    "bytes": 122187595,
+    "sha256": "792b7775d0a9883419ceb3fa9330a61c45075bce41c874f868dc32d241ae6131",
     "archive_sha256": "aba096b94afe5417faf4670e06424f2954517f4d0a8ba3da2f6e0fe632c0f7cd",
-    "training_path_metadata_removed": true
+    "training_path_metadata_removed": true,
+    "requires_weight": "teacher_hua_seg_mitb2_best.pth"
   },
   {
     "filename": "pretrained_segformer_b2_voc.pth",
