@@ -1,15 +1,21 @@
-.DS_Store
-._*
-.venv/
+# Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+
+# Model weights and training outputs (host large weights via GitHub Releases)
 *.pth
 *.pt
 *.ckpt
-release-assets/
-runs/
-inputs/
-*_PRIVATE*
+*.joblib
+logs/
+checkpoints/
+cls_checkpoints/
+
+# Protected medical imaging and patient-level clinical files (NEVER commit)
+data/
+VOCdevkit/
 *.dcm
 *.nii
 *.nii.gz
@@ -17,8 +23,6 @@ inputs/
 *.jpg
 *.jpeg
 *.png
-*.xlsx
+*.csv
 *.xls
-/data/
-/results/
-*.pth.part*
+*.xlsx
