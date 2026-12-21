@@ -32,7 +32,7 @@ from train_segformer_cls_lvsi import (
     monitor_value,
     set_seed,
     stratified_split,
-    stratified_split_by_group,
+    read_split_manifest,
     unique_patient_count,
     write_metrics_summary,
 )
@@ -287,7 +287,7 @@ def main():
     parser.add_argument("--id-col", type=int, default=0)
     parser.add_argument("--lvsi-col", type=int, default=8)
     parser.add_argument("--filename-regex", type=str, default=r"^(\d+)_")
-    parser.add_argument("--sequence", type=str, default="sag_c", choices=["all", "sag_c", "sagt2", "axdwi"])
+    parser.add_argument("--sequence", type=str, default="all", choices=["all", "sag_c", "sagt2", "axdwi"])
     parser.add_argument("--input-mode", type=str, default="image", choices=["image", "masked", "soft_roi"])
 
     parser.add_argument("--phi", type=str, default="b2", choices=["b0", "b1", "b2", "b3", "b4", "b5"])
@@ -306,8 +306,10 @@ def main():
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--val-ratio", type=float, default=0.2)
-    parser.add_argument("--patient-pool", type=str, default="mean", choices=["mean", "max", "topk_mean"])
-    parser.add_argument("--patient-topk", type=int, default=3)
+    parser.add_argument("--split-manifest", type=str, default="",
+                        help="Reuse the exact Stage 1 split_manifest.csv; otherwise regenerate the seeded split.")
+    parser.add_argument("--patient-pool", type=str, default="topk_mean", choices=["mean", "max", "topk_mean"])
+    parser.add_argument("--patient-topk", type=int, default=32)
     parser.add_argument("--input-size", type=int, default=384)
     parser.add_argument("--num-workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
@@ -337,9 +339,17 @@ def main():
         lvsi_col=args.lvsi_col,
         filename_regex=args.filename_regex,
         sequence=args.sequence,
+        foreground_only=True,
     )
 
-    train_samples, val_samples = stratified_split(samples, args.val_ratio, args.seed)
+    if args.split_manifest:
+        train_samples, val_samples = read_split_manifest(args.split_manifest, samples)
+        print(f"Reusing Stage 1 slice split: {args.split_manifest}")
+    else:
+        train_samples, val_samples = stratified_split(samples, args.val_ratio, args.seed)
+        print(f"LVSI-stratified slice split (seed={args.seed}, val_ratio={args.val_ratio})")
+    if not train_samples or not val_samples:
+        raise ValueError("Both train and validation splits must be non-empty.")
 
     print(f"Sequence: {args.sequence}")
     print(f"Input mode: {args.input_mode}")

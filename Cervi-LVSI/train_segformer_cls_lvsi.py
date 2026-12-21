@@ -1,10 +1,16 @@
+"""Baseline LVSI classifier without the frozen ROI-guided teacher.
+
+This comparison script intentionally uses a patient-grouped split. The paper's
+primary Cervi-LVSI training entry point is train_segformer_segcls_lvsi.py, which
+uses the shared LVSI-stratified slice split.
+"""
 import argparse
 import csv
 import math
 import os
 import random
-import re
-from dataclasses import dataclass
+import sys
+from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -16,19 +22,9 @@ from torchvision import transforms
 
 from nets.segformer_cls import SegFormerClassifier, load_segformer_classifier_checkpoint
 
-try:
-    import xlrd
-except ImportError:
-    xlrd = None
-
-
-@dataclass
-class SliceSample:
-    image_path: str
-    mask_path: str
-    label: int
-    image_id: str
-    patient_id: str
+# Share the data/split implementation with HUA-Seg while keeping legacy imports available.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lvsi_split import SliceSample, load_lvsi_slice_samples, stratified_split, read_split_manifest
 
 
 def set_seed(seed: int) -> None:
@@ -36,135 +32,6 @@ def set_seed(seed: int) -> None:
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
-
-
-def load_lvsi_slice_samples(
-    image_dir: str,
-    mask_dir: str,
-    xls_path: str,
-    sheet_name: str,
-    id_col: int,
-    lvsi_col: int,
-    filename_regex: str,
-    sequence: str,
-) -> Tuple[List[SliceSample], List[str]]:
-    if xlrd is None:
-        raise ImportError("xlrd is required. Install it via `pip install xlrd`.")
-    if not os.path.isdir(image_dir):
-        raise FileNotFoundError(f"Image directory not found: {image_dir}")
-    if not os.path.isdir(mask_dir):
-        raise FileNotFoundError(f"Mask directory not found: {mask_dir}")
-    if not os.path.exists(xls_path):
-        raise FileNotFoundError(f"XLS file not found: {xls_path}")
-
-    book = xlrd.open_workbook(xls_path)
-    if sheet_name not in book.sheet_names():
-        raise ValueError(f"Sheet '{sheet_name}' not found in {xls_path}. Available: {book.sheet_names()}")
-
-    sh = book.sheet_by_name(sheet_name)
-    pid_to_label: Dict[int, int] = {}
-    duplicate_same = 0
-    duplicate_conflict = 0
-    for row_idx in range(1, sh.nrows):
-        row = sh.row_values(row_idx)
-        if len(row) <= max(id_col, lvsi_col):
-            continue
-        try:
-            pid = int(float(row[id_col]))
-            label = int(float(row[lvsi_col]))
-        except Exception:
-            continue
-        if label not in (0, 1):
-            continue
-        if pid in pid_to_label:
-            if pid_to_label[pid] == label:
-                duplicate_same += 1
-            else:
-                duplicate_conflict += 1
-            continue
-        pid_to_label[pid] = label
-
-    valid_seq = {"all", "sag_c", "sagt2", "axdwi"}
-    seq = sequence.strip().lower()
-    if seq not in valid_seq:
-        raise ValueError(f"Unsupported sequence '{sequence}'. Choose from {sorted(valid_seq)}")
-
-    pattern = re.compile(filename_regex)
-    samples: List[SliceSample] = []
-    missing_label = 0
-    missing_mask = 0
-    unmatched_name = 0
-    skipped_by_sequence = 0
-    for fn in sorted(os.listdir(image_dir)):
-        image_path = os.path.join(image_dir, fn)
-        if not os.path.isfile(image_path) or not fn.lower().endswith((".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")):
-            continue
-        fn_lower = fn.lower()
-        if seq != "all" and f"_{seq}_" not in fn_lower:
-            skipped_by_sequence += 1
-            continue
-        match = pattern.match(fn)
-        if not match:
-            unmatched_name += 1
-            continue
-        try:
-            pid = int(match.group(1))
-        except Exception:
-            unmatched_name += 1
-            continue
-        if pid not in pid_to_label:
-            missing_label += 1
-            continue
-        image_id = os.path.splitext(fn)[0]
-        mask_path = os.path.join(mask_dir, image_id + ".png")
-        if not os.path.exists(mask_path):
-            missing_mask += 1
-            continue
-        samples.append(
-            SliceSample(
-                image_path=image_path,
-                mask_path=mask_path,
-                label=pid_to_label[pid],
-                image_id=image_id,
-                patient_id=str(pid),
-            )
-        )
-
-    if not samples:
-        raise ValueError("No matched LVSI slice samples were found.")
-
-    print(f"Unique patient labels in sheet: {len(pid_to_label)}")
-    print(f"Duplicate rows with same label: {duplicate_same}, conflicting label: {duplicate_conflict}")
-    print(f"Images skipped (sequence filter): {skipped_by_sequence}")
-    print(f"Images skipped (filename mismatch): {unmatched_name}")
-    print(f"Images skipped (missing label): {missing_label}")
-    print(f"Images skipped (missing mask): {missing_mask}")
-
-    return samples, ["no_lvsi", "lvsi"]
-
-
-def stratified_split(samples: Sequence[SliceSample], val_ratio: float, seed: int) -> Tuple[List[SliceSample], List[SliceSample]]:
-    rng = np.random.RandomState(seed)
-    by_class: Dict[int, List[int]] = {}
-    for idx, sample in enumerate(samples):
-        by_class.setdefault(sample.label, []).append(idx)
-
-    train_idx: List[int] = []
-    val_idx: List[int] = []
-    for _, idxs in by_class.items():
-        idxs = list(idxs)
-        rng.shuffle(idxs)
-        n_val = int(round(len(idxs) * val_ratio))
-        if len(idxs) >= 2:
-            n_val = min(max(n_val, 1), len(idxs) - 1)
-        else:
-            n_val = 0
-        val_idx.extend(idxs[:n_val])
-        train_idx.extend(idxs[n_val:])
-
-    rng.shuffle(train_idx)
-    rng.shuffle(val_idx)
-    return [samples[i] for i in train_idx], [samples[i] for i in val_idx]
 
 
 def stratified_split_by_group(
@@ -501,7 +368,7 @@ def write_metrics_summary(summary_path: str, title: str, epoch: int, blocks: Seq
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train SegFormer classifier for LVSI on custom slice data")
+    parser = argparse.ArgumentParser(description="Baseline-only SegFormer LVSI classifier (patient-grouped split; not the paper main model)")
     parser.add_argument("--image-dir", type=str, default="path/to/dataset/VOCdevkit/VOC2007/JPEGImages")
     parser.add_argument("--mask-dir", type=str, default="path/to/dataset/VOCdevkit/VOC2007/SegmentationClass")
     parser.add_argument("--xls-path", type=str, default="path/to/dataset/VOCdevkit/labels.xls")
